@@ -264,6 +264,74 @@ textarea{resize:none}
 @media(min-width:570px){#noteTools button{flex-direction:row;gap:6px;font-size:14px;min-height:44px}}
 #photoStatus:empty{display:none}
 
+/* Keep the writing surface and its controls together, ahead of mood choices. */
+#writingCard{
+ --rule:#dfeae5;--sheet:#f4faf6;--edge:#94bfb2;--lines:4;
+ background:linear-gradient(155deg,var(--sheet),transparent 52%),#fff;
+ border-color:var(--edge);box-shadow:0 4px 16px #215e5010;
+ padding-block:17px 10px;
+}
+body.night #writingCard{
+ --rule:#384e60;--sheet:#1b383f;--edge:#557e80;
+ background:linear-gradient(155deg,var(--sheet),transparent 58%),#1d2d43
+}
+#writingCard:has(#memo:focus){border-color:var(--teal);box-shadow:0 0 0 3px #69b49e35}
+#writingCard h2{color:var(--teal);font-size:18px;gap:8px;width:100%}
+#writingCard h2 .ico{width:21px;height:21px}
+#prompt{cursor:text;flex:1}
+#writingCard #memo{
+ --row:1.9em;font-size:17px;line-height:var(--row);padding:0;margin:10px 0 6px;
+ min-height:calc(var(--lines)*var(--row));max-height:max(270px,42svh);
+ background:linear-gradient(transparent calc(100% - 1px),var(--rule) 0) top left / 100% var(--row) repeat-y;
+ color:var(--ink);caret-color:var(--teal);cursor:text
+}
+#writingCard #memo::placeholder{font-size:16px;color:#607976;opacity:1}
+body.night #writingCard #memo::placeholder{color:#b1c7d0}
+#writingCard #noteTools{background:none;padding:0;gap:2px;margin-inline:-7px}
+#noteTools button{min-height:48px;gap:2px}
+#noteTools .ico{width:18px;height:18px;color:currentColor}
+@media(min-width:570px){#noteTools button{gap:7px;min-height:44px}}
+@media(max-height:810px){
+ #writingCard{--lines:3;padding-block:12px 7px}
+ #writingCard #memo{margin-top:6px;--row:1.8em}
+ #writingCard h2{font-size:17px}
+ .writing .hero{height:145px}
+ .writing .intro{padding-top:9px}
+ .writing .intro h1{font-size:23px;margin-top:0}
+ .writing main{margin-top:-20px}
+ .writing #modes{padding:4px;margin-bottom:9px}
+ .writing .mode{padding-block:5px}
+ #moodCard{padding-block:10px}
+ #moodCard .faces{margin-top:3px}
+}
+@media(max-height:715px) and (max-width:660px){
+ .writing .hero{height:129px}
+ .writing .intro{padding-top:4px}
+ .writing .intro h1{font-size:21px}
+ .writing .intro p{margin-top:0}
+ .writing .mode{flex-direction:row;gap:3px}
+ .writing .mode .ico{width:17px;height:17px}
+ #writingCard #memo{font-size:16px}
+ #writingCard #memo::placeholder{font-size:15px}
+ #noteTools button{min-height:44px}
+ #moodCard .face{padding-block:3px;gap:3px}
+ #moodCard .face svg{width:38px}
+ #moodCard{padding-block:8px 10px}
+ .writing footer nav{height:50px}
+}
+@media(max-height:640px) and (max-width:660px){
+ .writing .hero{height:105px}
+ .writing .intro p{display:none}
+ .writing .bar{height:46px}
+ #writingCard{--lines:2;padding-block:9px 4px;margin-bottom:8px}
+ #writingCard #memo{margin-block:5px}
+ .writing .actions{padding-block:5px}
+ .writing footer nav{height:46px}
+ #moodCard .face svg{width:32px}
+ #moodCard .faces{margin-top:0}
+ #moodCard .face{font-size:12px}
+}
+
 #betaOpen{padding:0 8px;font-size:14px;font-weight:600;gap:5px}
 @media(max-width:420px){.bar .ico{width:18px;height:18px}.bar #guide .ico{display:none}.bar #guide{padding:0 2px}.bar #betaOpen{padding:0 3px}.bar{gap:4px}}
 @media(max-width:365px){.bar #betaOpen .ico{display:none}.bar .icon{width:36px}.bar .brand{font-size:16px}}
@@ -305,16 +373,16 @@ window.addEventListener('error',function(e){
 <div class="intro"><button id="when" aria-label="修改记录时间"></button><h1 id="title">此刻，感觉如何？</h1><p id="caption">免登录 · 手记只存当前浏览器</p></div></div>
 <main><div id="warning" hidden></div>
 <section id="editor"><div class="panel" id="modes" role="group" aria-label="选择记录方式"></div>
-<div class="panel">
-<div class="row"><h2 data-i="heart">此刻的心情</h2><button class="quiet" id="addMood" data-i="plus">自定义</button></div>
-<div class="faces" id="faces"></div><div class="chips" id="extras" hidden></div>
-<div class="scale" id="intensity" hidden></div>
-</div>
-<div class="panel">
-<div class="row"><h2 data-i="pen"><label id="prompt" for="memo">刚刚，什么触动了你？</label></h2></div>
+<div class="panel" id="writingCard">
+<div class="row"><h2 data-i="pen"><label id="prompt" for="memo">写下此刻</label></h2></div>
 <textarea id="memo" rows="2"></textarea>
 <div id="noteTools" role="group" aria-label="编辑和添加内容"><button id="quoteMemo" data-i="quoteIcon">引用</button><button id="add-photo" data-i="photo">照片</button><button id="add-song" data-i="music">音乐</button><button id="add-place" data-i="place">地点</button><button id="showTags" data-i="tagIcon" aria-controls="triggers">标签</button></div><div class="chips trigger" hidden id="triggers" role="group" aria-label="添加到手记"></div>
 <input id="pickPhoto" type="file" hidden accept="image/*" aria-label="选择照片"><span id="photoStatus" role="status"></span><div id="toolBox" hidden></div>
+</div>
+<div class="panel" id="moodCard">
+<div class="row"><h2 data-i="heart">我的心情</h2><button class="quiet" id="addMood" data-i="plus">自定义</button></div>
+<div class="faces" id="faces"></div><div class="chips" id="extras" hidden></div>
+<div class="scale" id="intensity" hidden></div>
 </div>
 <div id="focus" class="panel reflect" hidden></div>
 <details class="panel" id="memory">
@@ -430,7 +498,7 @@ function face(i){
 }
 const groups={moods,triggers:['一句话','照片','音乐','地点','独处','突然想起','聊天记录','工作','吃饭','睡前','梦境','见到某人','其他'],certainty:['记得原话','只记得大意','记不太清'],body:['胸口发闷','喉咙发紧','想哭','胃不舒服','肩颈紧','心跳快','疲惫','放松','没有明显感觉'],needs:['陪伴','被理解','安全感','休息','独处','确定感','倾诉','空间和边界','回到手头的事'],acts:['喝点水','走一走','休息一会儿','找人聊聊','放下手机','继续手头的事']};
 const modes={
- 随记:{icon:'leaf',title:'此刻，感觉如何？',caption:'选个心情，或写下一句话。',prompt:'随记正文',hint:'写下一件小事，或一个念头…',keys:[]},
+ 随记:{icon:'leaf',title:'此刻，感觉如何？',caption:'选个心情，或写下一句话。',prompt:'写下此刻',hint:'一件小事，或一个念头…',keys:[]},
  情绪:{icon:'wave',title:'心里起了波澜？',caption:'慢一点，先感受一下。',prompt:'触动我的事',hint:'从一个动作或一句话写起……',keys:['lead','wish']},
  走神:{icon:'cloud',title:'思绪飘去了哪儿？',caption:'记下刚才闪过的念头。',prompt:'刚才的念头',hint:'那一刻，我想到……',keys:['task','span','anchor']},
  梦境:{icon:'moon',title:'昨夜，梦见了什么？',caption:'从醒来后还记得的一幕写起。',prompt:'梦里的片段',hint:'梦里有谁？发生了什么？',keys:['perspective','senses','waking']},
@@ -530,7 +598,7 @@ function stamp(){
  $('title').textContent=editing?'编辑这一刻':m.title;
  $('caption').textContent=editing?'想起了什么，都可以再补上。':m.caption;
 }
-function auto(){let el=$('memo');el.style.height='auto';el.style.height=el.scrollHeight+'px'}
+function auto(){let el=$('memo');el.style.height='auto';if(el.value)el.style.height=el.scrollHeight+'px'}
 function btn(el,txt,fn,cl='chip',p){
  let b=document.createElement('button');b.className=cl;b.innerHTML=txt;
  if(p!==undefined)b.setAttribute('aria-pressed',String(p));b.onclick=fn;el.append(b);return b
@@ -932,6 +1000,7 @@ darkBtn.onclick=async()=>{
 
 
 
+$('writingCard').addEventListener('click',e=>{if(e.target===$('writingCard')||e.target.closest('#writingCard h2'))$('memo').focus()});
 function renderModes(){
  $('modes').replaceChildren();
  for(const [k,m] of Object.entries(modes)){
@@ -940,7 +1009,7 @@ function renderModes(){
    r.mode=k;renderModes();stamp();if(dirty)persist()
   },'mode',r.mode===k)
  }
- const m=modes[r.mode];$('prompt').closest('.row').hidden=r.mode==='随记';$('prompt').textContent=m.prompt;$('memo').setAttribute('aria-label',m.prompt);$('memo').placeholder=m.hint;
+ const m=modes[r.mode];$('prompt').textContent=m.prompt;$('memo').setAttribute('aria-label',m.prompt);$('memo').placeholder=m.hint;
  if(!$('focus').children.length){
   $('focus').innerHTML='<div class="row"><h2 id="ftitle"></h2><small>选填</small></div>'+Object.entries(extraLabels).map(([k,v])=>{
    const title='field-'+k,group=groups[k];
