@@ -235,6 +235,35 @@ body:has(dialog[open]) #journalScroll{overflow:hidden}
 html,body,body *{scrollbar-width:none}
 ::-webkit-scrollbar{display:none;width:0;height:0}
 textarea{resize:none}
+#triggers .chip{min-height:44px}
+#triggers .chip[aria-expanded=true]:not(.add){background:var(--teal);color:var(--page);border-color:var(--teal)}
+#triggers .chip[aria-expanded=true]:before{display:none}
+#toolBox{display:grid;gap:8px;margin-top:11px}
+.toolCard{border:1px solid var(--line);background:var(--page);border-radius:15px;padding:2px 12px;min-width:0}
+.toolRow,.photoLine{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.toolTitle{flex:1;justify-content:flex-start;min-width:0;color:var(--teal);font-size:14px;gap:7px}
+.toolTitle b,.toolTitle .ico,.toolTitle img{flex:none}
+.toolTitle img{width:32px;height:32px;object-fit:cover;border-radius:7px}
+.toolTitle span{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;flex:1;font-size:13px}
+.toolRemove{width:42px;margin-right:-10px;color:var(--muted)}
+.toolCard textarea,.toolCard input:not([type=range]){padding:9px 12px;margin:0 0 10px;background:var(--veil);resize:none;font-size:16px;scroll-margin-block:90px 175px}
+.toolCard input::placeholder,.toolCard textarea::placeholder{font-size:14px}
+.memoryPic{display:block;width:100%;height:auto;max-height:47vh;object-fit:contain;border-radius:10px;scroll-margin-bottom:160px}
+.photoLine,#photoStatus{font-size:13px;color:var(--muted)}
+.songLink{display:block;color:var(--teal);font-size:14px;overflow-wrap:anywhere;padding:6px 0 12px}
+#noteTools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--page);padding:4px;border-radius:15px;gap:3px}
+#noteTools button{color:var(--muted);font-size:12px;gap:3px;border-radius:12px;flex-direction:column;min-height:54px}
+#noteTools .ico{width:20px;height:20px;stroke-width:1.7;color:var(--teal)}
+#noteTools button:is(:hover,[aria-expanded=true],[aria-pressed=true]){color:var(--teal);background:var(--soft)}
+#noteTools button[aria-expanded=true]{background:var(--teal);color:var(--page)}
+#noteTools button[aria-expanded=true] .ico{color:inherit}
+#triggers{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+#triggers .chip{min-height:36px;padding:6px 12px;border-radius:20px;font-size:13px}
+#triggers .chip[aria-pressed=true]:before{display:none}
+#triggers .chip .ico{height:15px;width:15px}
+@media(min-width:570px){#noteTools button{flex-direction:row;gap:6px;font-size:14px;min-height:44px}}
+#photoStatus:empty{display:none}
+
 #betaOpen{padding:0 8px;font-size:14px;font-weight:600;gap:5px}
 @media(max-width:420px){.bar .ico{width:18px;height:18px}.bar #guide .ico{display:none}.bar #guide{padding:0 2px}.bar #betaOpen{padding:0 3px}.bar{gap:4px}}
 @media(max-width:365px){.bar #betaOpen .ico{display:none}.bar .icon{width:36px}.bar .brand{font-size:16px}}
@@ -283,8 +312,9 @@ window.addEventListener('error',function(e){
 </div>
 <div class="panel">
 <div class="row"><h2 data-i="pen"><label id="prompt" for="memo">刚刚，什么触动了你？</label></h2></div>
-<textarea id="memo" rows="2" placeholder="当时在做什么？看见、听见或想起了什么？"></textarea>
-<div class="chips trigger" id="triggers"></div>
+<textarea id="memo" rows="2"></textarea>
+<div id="noteTools" role="group" aria-label="编辑和添加内容"><button id="quoteMemo" data-i="quoteIcon">引用</button><button id="add-photo" data-i="photo">照片</button><button id="add-song" data-i="music">音乐</button><button id="add-place" data-i="place">地点</button><button id="showTags" data-i="tagIcon" aria-controls="triggers">标签</button></div><div class="chips trigger" hidden id="triggers" role="group" aria-label="添加到手记"></div>
+<input id="pickPhoto" type="file" hidden accept="image/*" aria-label="选择照片"><span id="photoStatus" role="status"></span><div id="toolBox" hidden></div>
 </div>
 <div id="focus" class="panel reflect" hidden></div>
 <details class="panel" id="memory">
@@ -331,7 +361,7 @@ window.addEventListener('error',function(e){
 <dialog id="modal" aria-labelledby="modalTitle"></dialog><div id="toast" role="status" hidden></div><input type="file" id="import" accept=".json,application/json" hidden>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), paths={
+const $=id=>document.getElementById(id), paths={quoteIcon:'M4 17h5v-6H5q0-4 4-5M5 11H4v6M15 17h5v-6h-4q0-4 4-5m-4 5h-1v6',tagIcon:'M3 4h9l9 9-8 8-10-10V4ZM8 7a1 1 0 1 0 .01 0',
 help:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M9.2 9a2.8 2.8 0 1 1 4.3 2.4Q12 12 12 14m0 3v.1',
 calendar:'M4 5h16q1 0 1 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 1-2ZM7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1',
 chart:'M3 20h18M5 16v-4m7 4V9m7 7V5M3 9l5-5 4 1 6-3',
@@ -400,7 +430,7 @@ function face(i){
 }
 const groups={moods,triggers:['一句话','照片','音乐','地点','独处','突然想起','聊天记录','工作','吃饭','睡前','梦境','见到某人','其他'],certainty:['记得原话','只记得大意','记不太清'],body:['胸口发闷','喉咙发紧','想哭','胃不舒服','肩颈紧','心跳快','疲惫','放松','没有明显感觉'],needs:['陪伴','被理解','安全感','休息','独处','确定感','倾诉','空间和边界','回到手头的事'],acts:['喝点水','走一走','休息一会儿','找人聊聊','放下手机','继续手头的事']};
 const modes={
- 随记:{icon:'leaf',title:'此刻，感觉如何？',caption:'选个心情，或写下一句话。',prompt:'这一刻',hint:'想记下什么？',keys:[]},
+ 随记:{icon:'leaf',title:'此刻，感觉如何？',caption:'选个心情，或写下一句话。',prompt:'随记正文',hint:'写下一件小事，或一个念头…',keys:[]},
  情绪:{icon:'wave',title:'心里起了波澜？',caption:'慢一点，先感受一下。',prompt:'触动我的事',hint:'从一个动作或一句话写起……',keys:['lead','wish']},
  走神:{icon:'cloud',title:'思绪飘去了哪儿？',caption:'记下刚才闪过的念头。',prompt:'刚才的念头',hint:'那一刻，我想到……',keys:['task','span','anchor']},
  梦境:{icon:'moon',title:'昨夜，梦见了什么？',caption:'从醒来后还记得的一幕写起。',prompt:'梦里的片段',hint:'梦里有谁？发生了什么？',keys:['perspective','senses','waking']},
@@ -419,6 +449,7 @@ function fromBackup(o,v){
   if(v===1&&(k==='mode'||Object.hasOwn(extraLabels,k)))continue;
   if(!Object.hasOwn(o,k))throw Error();z[k]=o[k]
  }
+ if(v===3&&Object.hasOwn(o,"quick"))z.quick=o.quick;
  if(!valid(z)||!has(z))throw Error();
  return z
 }
@@ -427,7 +458,7 @@ function optionsFor(k){
  if(!['moods','triggers'].includes(k))return groups[k];
  return [...new Set([...groups[k],...r[k],...all.flatMap(o=>o[k])])]
 }
-const labels={moods:'当时的心情',memo:'写下的片段',...extraLabels,triggers:'触发线索',level:'当时强度',facts:'我记得的事',certainty:'记忆把握',thought:'当时的想法',otherView:'另一种可能',body:'身体感受',needs:'当时的需要',kind:'写给自己',urge:'第一反应',acts:'想做的小事',action:'下一步',later:'后来的感受',after:'后来强度'};
+const labels={moods:'当时的心情',memo:'写下的片段',...extraLabels,triggers:'标签',level:'当时强度',facts:'我记得的事',certainty:'记忆把握',thought:'当时的想法',otherView:'另一种可能',body:'身体感受',needs:'当时的需要',kind:'写给自己',urge:'第一反应',acts:'想做的小事',action:'下一步',later:'后来的感受',after:'后来强度'};
 const fields=Object.keys(labels).filter(k=>!groups[k]&&!['level','after'].includes(k));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -436,7 +467,7 @@ function date(t,year=false){let d=new Date(t);return (year||t.slice(0,4)!==now()
 const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11);
 function blank(){return {mode:'随记',id:uid(),time:now(),...Object.fromEntries(Object.keys(groups).map(k=>[k,[]])),...Object.fromEntries(fields.map(k=>[k,''])),level:null,after:null}}
 const has=r=>fields.some(k=>r[k].trim())||Object.keys(groups).some(k=>r[k].length)||r.level!==null||r.after!==null;
-const valid=r=>r&&modeNames.includes(r.mode)&&typeof r.id==='string'&&/^[a-z0-9-]{1,60}$/.test(r.id)&&typeof r.time==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(r.time)&&!isNaN(new Date(r.time))&&localDate(new Date(r.time))===r.time.slice(0,10)&&Object.keys(groups).every(k=>Array.isArray(r[k])&&r[k].every(t=>groups[k].includes(t)||(['moods','triggers'].includes(k)&&isTag(t)))&&new Set(r[k]).size===r[k].length)&&fields.every(k=>typeof r[k]==='string')&&[r.level,r.after].every(v=>v===null||(Number.isInteger(v)&&v>=0&&v<=10));
+const valid=r=>r&&validQuick(r)&&modeNames.includes(r.mode)&&typeof r.id==='string'&&/^[a-z0-9-]{1,60}$/.test(r.id)&&typeof r.time==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(r.time)&&!isNaN(new Date(r.time))&&localDate(new Date(r.time))===r.time.slice(0,10)&&Object.keys(groups).every(k=>Array.isArray(r[k])&&r[k].every(t=>groups[k].includes(t)||(['moods','triggers'].includes(k)&&isTag(t)))&&new Set(r[k]).size===r[k].length)&&fields.every(k=>typeof r[k]==='string')&&[r.level,r.after].every(v=>v===null||(Number.isInteger(v)&&v>=0&&v<=10));
 
 let all=[],r=blank(),editing=false,dirty=false,fixed=false,view='write',unavailable=false, timer,expandM=false,expandT=false, base='',blocked=false;
 let localData={records:[],draft:null};
@@ -504,23 +535,194 @@ function btn(el,txt,fn,cl='chip',p){
  let b=document.createElement('button');b.className=cl;b.innerHTML=txt;
  if(p!==undefined)b.setAttribute('aria-pressed',String(p));b.onclick=fn;el.append(b);return b
 }
+const tools=[
+ ['一句话','quote','想留住哪句话？','chat'],
+ ['照片','photo','','photo'],
+ ['音乐','song','歌名、歌手或歌曲分享链接','music'],
+ ['地点','place','比如，公园的长椅','place'],
+ ['独处','alone','一个人时，心里在想什么？','moon']
+];
+const photoPattern=/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/;
+function validQuick(o){
+ const q=o.quick;
+ return q===undefined||!!q&&typeof q==='object'&&!Array.isArray(q)&&Object.entries(q).every(([k,v])=>{
+  const tool=tools.find(t=>t[1]===k);
+  return tool&&o.triggers.includes(tool[0])&&typeof v==='string'&&(k!=='photo'||(v.length<=48000&&photoPattern.test(v)))
+ })
+}
+function quickEntries(o){
+ return tools.filter(([,k])=>o.quick?.[k]?.trim()).map(([label,k])=>[label,k==='photo'?'已附照片（图片见 JSON 备份）':o.quick[k].trim()])
+}
+function songLink(text){
+ const match=text.match(/https:\/\/[^\s<>"'，。！？、）》】]+/i);
+ if(!match)return '';
+ try{
+  const u=new URL(match[0]);
+  if(u.protocol!=='https:'||u.username||u.password)return '';
+  return '<a class="songLink" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">打开歌曲链接 · '+esc(u.hostname)+'</a>'
+ }catch{return ''}
+}
+function quickDetail(o){
+ let html='';
+ for(const [label,k] of tools){
+  const v=o.quick?.[k]?.trim();
+  if(!v)continue;
+  html+='<dt>'+label+'</dt><dd>'+(k==='photo'?'<img class="memoryPic" alt="手记照片" src="'+esc(v)+'">':esc(v)+(k==='song'?songLink(v):''))+'</dd>'
+ }
+ return html?'<div class="entryGroup"><dl>'+html+'</dl></div>':''
+}
+let activeTool='',photoTurn=0;
+function quoteInMemo(){
+ const m=$('memo'),a=m.selectionStart,b=m.selectionEnd,text=m.value.slice(a,b);
+ const wrapped=a>0&&m.value[a-1]==='“'&&m.value[b]==='”';
+ m.focus();
+ m.setRangeText(wrapped?text:'“'+text+'”',wrapped?a-1:a,wrapped?b+1:b,'end');
+ const start=wrapped?a-1:a+1;
+ m.setSelectionRange(start,start+text.length);
+ m.dispatchEvent(new Event('input',{bubbles:true}))
+}
+function contextTags(){
+ return r.triggers.filter(t=>!tools.some(([label,k],i)=>label===t&&(i>=1&&i<=3||r.quick?.[k])))
+}
+function renderTags(){
+ const host=$('triggers');host.replaceChildren();
+ const selected=contextTags();
+ $('showTags').setAttribute('aria-expanded',String(expandT));
+ host.hidden=!expandT&&!selected.length;
+ const tags=expandT?optionsFor('triggers').filter(t=>!tools.slice(1,4).some(([name])=>name===t)):selected;
+ for(const t of tags){
+  if(tools.some(([label,k])=>label===t&&r.quick?.[k]))continue;
+  const on=selected.includes(t);
+  btn(host,esc(t)+(on?ic('close'):''),()=>{
+   r.triggers=on?r.triggers.filter(s=>s!==t):[...r.triggers,t];renderTags();persist()
+  },'chip',on)
+ }
+ if(expandT)btn(host,ic('plus')+'自定义',()=>customTag('triggers'),'chip add')
+}
+$('quoteMemo').onclick=quoteInMemo;
+$('showTags').onclick=()=>{expandT=!expandT;renderTags()};
+for(let i=1;i<=3;i++)$('add-'+tools[i][1]).onclick=()=>selectTool(i);
+function selectTool(i){
+ const [label,k]=tools[i];
+ if(k==='photo'&&!r.quick?.photo){$('pickPhoto').click();return}
+ if(activeTool===k){
+  if(!r.quick?.[k]?.trim()&&r.triggers.includes(label))return removeTool(i);
+  activeTool='';renderTools();return
+ }
+ activeTool=k;renderTools(true)
+}
+function removeTool(i){
+ const [label,k]=tools[i];
+ function drop(){
+  if(k==='photo')photoTurn++;
+  if(r.quick)delete r.quick[k];
+  r.triggers=r.triggers.filter(t=>t!==label);
+  if(activeTool===k)activeTool='';
+  renderTools();renderTags();persist()
+ }
+ if(r.quick?.[k]?.trim())ask('移除「'+label+'」？','会从这条手记中移除这部分内容。','移除',drop,true);
+ else drop()
+}
+function renderTools(focus=false){
+ const box=$('toolBox');box.replaceChildren();
+ for(const [i,[label,k,hint,icon]] of tools.entries()){
+  const b=$('add-'+k),chosen=r.triggers.includes(label),open=activeTool===k;
+  if(b){
+   b.setAttribute('aria-pressed',String(chosen));
+   b.setAttribute('aria-expanded',String(open));
+   b.setAttribute('aria-controls','toolBox')
+  }
+  if(!open&&!(b?chosen:r.quick?.[k]))continue;
+  const card=document.createElement('div');card.className='toolCard';box.append(card);
+  const row=document.createElement('div');row.className='toolRow';card.append(row);
+  const val=r.quick?.[k]||'',photo=k==='photo';
+  const preview=photo&&val?'<img alt="" src="'+esc(val)+'">':ic(icon);
+  const short=photo?(val?'查看或更换':'添加照片'):val.trim()||'点此补充';
+  const toggle=btn(row,preview+'<b>'+label+'</b><span>'+(open?'收起':esc(short))+'</span>',()=>{
+   if(open){activeTool='';renderTools()}else selectTool(i)
+  },'toolTitle');
+  toggle.setAttribute('aria-expanded',String(open));
+  btn(row,ic('close'),()=>removeTool(i),'toolRemove').setAttribute('aria-label','移除'+label);
+  if(!open)continue;
+  if(photo){
+   if(val)card.insertAdjacentHTML('beforeend','<img class="memoryPic" alt="已选照片" src="'+esc(val)+'">');
+   const line=document.createElement('div');line.className='photoLine';line.textContent='只存本机压缩图';card.append(line);
+   btn(line,val?'换一张':'选择照片',()=>$('pickPhoto').click(),'link');
+   continue
+  }
+  const multi=k!=='place';
+  const input=document.createElement(multi?'textarea':'input');
+  input.id='quick-'+k;input.setAttribute('aria-label',label);input.placeholder=hint;input.value=val;
+  if(multi)input.rows=2;
+  card.append(input);
+  const link=document.createElement('div');if(k==='song'){card.append(link);link.innerHTML=songLink(val)}
+  input.oninput=()=>{
+   if(!r.quick)r.quick={};
+   if(input.value.trim()){
+    if(!r.triggers.includes(label))r.triggers.push(label);
+    r.quick[k]=input.value
+   }else{
+    delete r.quick[k];r.triggers=r.triggers.filter(t=>t!==label)
+   }
+   if(b)b.setAttribute('aria-pressed',String(r.triggers.includes(label)));
+   if(k==='song')link.innerHTML=songLink(input.value);persist()
+  };
+  if(focus){input.focus({preventScroll:true});input.setSelectionRange(val.length,val.length);input.scrollIntoView({block:'center'})}
+ }
+ box.hidden=!box.children.length
+}
+async function makeThumbnail(file){
+ if(file.size>30000000||!file.size||/svg/i.test(file.type))throw Error();
+ const src=await new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)
+ });
+ const img=new Image();
+ await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=src});
+ const c=document.createElement('canvas'),ctx=c.getContext('2d');
+ for(let side of [800,640,480,360,240]){
+  const scale=Math.min(1,side/Math.max(img.naturalWidth,img.naturalHeight));
+  c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+  const encoded=c.toDataURL('image/jpeg',.76);
+  if(encoded.length<=48000&&photoPattern.test(encoded))return encoded
+ }
+ throw Error()
+}
+$('pickPhoto').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ const draft=r,turn=++photoTurn;
+ $('save').disabled=true;$('photoStatus').textContent='正在处理照片…';
+ try{
+  const photo=await makeThumbnail(file);
+  if(r!==draft||photoTurn!==turn)return;
+  const next={...r,quick:{...r.quick,photo},triggers:[...new Set([...r.triggers,'照片'])]};
+  if(!fixed)next.time=now();
+  if(JSON.stringify({records:all,draft:{r:next,editing,base}}).length>3900000){
+   toast('本机存储空间有限，照片未添加。请先备份并整理记录');return
+  }
+  const written=await storeLocally('draft',JSON.stringify({r:next,editing,base}));
+  if(!written){toast('照片未添加，请检查存储空间和其他打开的窗口');return}
+  r=next;fixed=dirty=true;stamp();state();activeTool='photo';renderTools();
+  if(view==='write')$('toolBox').querySelector('.memoryPic').scrollIntoView({block:'center'})
+ }catch{if(r===draft&&turn===photoTurn)toast('无法读取照片，请试试 30 MB 以内的 JPG 或 PNG 图片')}
+ finally{$('save').disabled=false;$('photoStatus').textContent=''}
+};
+
 function choices(k){
+ if(k==='triggers'){renderTools();renderTags();return}
  let host=$(k==='moods'?'faces':k);host.replaceChildren();if(k==='moods'){$('extras').replaceChildren();$('extras').hidden=!expandM}
  optionsFor(k).forEach((t,i)=>{
- let special=k==='moods'&&i<6, ico=k==='triggers'?['chat','photo','music','place','moon','cloud'][i]:null;
+ let special=k==='moods'&&i<6;
  let parent=k==='moods'&&!special?$('extras'):host;
- if(k==='triggers'&&i>=5&&!expandT)return;
- btn(parent,(special?face(i):ico?ic(ico):'')+esc(t),e=>{
+ btn(parent,(special?face(i):'')+esc(t),e=>{
  let on=r[k].includes(t);r[k]=on?r[k].filter(v=>v!==t):single.has(k)?[t]:[...r[k],t];
  if(single.has(k))choices(k);else e.currentTarget.setAttribute('aria-pressed',String(!on));
  if(k==='moods')$('intensity').hidden=!r.moods.length&&r.level===null;persist()
- },special?'face':'chip'+(ico?' withIcon':''),r[k].includes(t))
+ },special?'face':'chip',r[k].includes(t))
  });
  if(k==='moods'){
  let b=btn(host,'<svg aria-hidden="true" viewBox="0 0 56 56"><circle cx="28" cy="28" r="24.5" fill="#f3f6f3" stroke="#bfd0c8" stroke-dasharray="4 3"/><g fill="#68847a"><circle cx="17" cy="28" r="2.5"/><circle cx="28" cy="28" r="2.5"/><circle cx="39" cy="28" r="2.5"/></g></svg>'+(expandM?'收起':'更多'),()=>{expandM=!expandM;choices(k)},'face');b.setAttribute('aria-expanded',expandM)
  }
- if(k==='triggers'&&expandT)btn(host,ic('plus')+'自定义',()=>customTag(k),'chip add');
- if(k==='triggers')btn(host,ic(expandT?'down':'plus')+(expandT?'收起':'更多'),()=>{expandT=!expandT;choices(k)},'chip add').setAttribute('aria-expanded',expandT)
 }
 function scale(id,k,title){
  let s=$(id);s.innerHTML='<div class="row"><label for="'+k+'">'+title+'</label><button class="quiet" style="min-height:28px" aria-label="清除强度"></button></div><input id="'+k+'" type="range" min="0" max="10" step="1"><div class="row ends"><span>0 · 很轻</span><span>10 · 很强</span></div>';
@@ -529,8 +731,9 @@ function scale(id,k,title){
  b.onclick=()=>{r[k]=null;sync();persist()};a.oninput=a.onclick=()=>{r[k]=+a.value;sync();persist()};sync()
 }
 function render(){
+ activeTool="";
  renderModes();
- expandM=r.moods.some(v=>!moods.slice(0,6).includes(v));expandT=r.triggers.some(v=>!groups.triggers.slice(0,5).includes(v));
+ expandM=r.moods.some(v=>!moods.slice(0,6).includes(v));expandT=false;
  fields.forEach(k=>{$(k).value=r[k];$(k).oninput=()=>{r[k]=$(k).value;if(k==='memo')auto();persist()}});
  Object.keys(groups).forEach(choices);scale('intensity','level','情绪强度');scale('afterScale','after','后来强度');
  $('intensity').hidden=!r.moods.length&&r.level===null;
@@ -598,14 +801,14 @@ function refreshList(){
 }
 for(const k of Object.keys(pages))$(k).onclick=()=>go(k);
 function recordButton(list,o){
- const summary=o.memo.trim()||o.facts.trim()||o.thought.trim()||o.triggers.join('、')||entries(o).find(([k])=>!['记录方式','当时的心情','当时强度','后来强度'].includes(k))?.[1]||'';
+ const summary=o.memo.trim()||o.facts.trim()||o.thought.trim()||quickEntries(o).find(([t])=>t!=='照片')?.[1]||o.triggers.join('、')||entries(o).find(([k])=>!['记录方式','当时的心情','当时强度','后来强度'].includes(k))?.[1]||'';
  const line=[o.moods.length?o.mode:'',o.time.slice(11),o.level!==null?(o.after!==null?o.level+' → '+o.after:'强度 '+o.level+'/10'):(o.after!==null?'后来 '+o.after+'/10':''),o.later.trim()?'已补记':''].filter(Boolean);
  let i=moods.indexOf(o.moods[0]);
  btn(list,face(i>6?-1:i)+'<span><b>'+esc(o.moods.join('、')||o.mode)+'</b><small>'+line.map(t=>'<span>'+esc(t)+'</span>').join('')+'</small><span class="snippet">'+esc(summary)+'</span></span>',()=>detail(o),'record')
 }
 $('search').oninput=historyView;
 function value(o,k){let t=o[k];return Array.isArray(t)?t.join('、'):typeof t==='number'?t+' / 10':(t||'').trim()}
-function entries(o){return [['记录方式',o.mode],...Object.entries(labels).map(([k,label])=>[label,value(o,k)]).filter(x=>x[1])]}
+function entries(o){return [['记录方式',o.mode],...quickEntries(o),...Object.entries(labels).map(([k,label])=>[label,value(o,k)]).filter(x=>x[1])]}
 function historyView(){
  let q=$('search').value.trim().toLowerCase();
  let a=all.filter(o=>(!filter.day||o.time.startsWith(filter.day))&&(!filter.mode||filter.mode===o.mode)&&['moods','triggers'].every(k=>!filter[k]||o[k].includes(filter[k]))&&(!q||entries(o).some(pair=>pair[1].toLowerCase().includes(q)))).sort((x,y)=>y.time.localeCompare(x.time));
@@ -667,7 +870,7 @@ function download(txt,ext){
 function settings(){
  let el=modal('数据与备份',backupMenu());
  $('backup').disabled=$('txt').disabled=!all.length;
- $('backup').onclick=()=>download(JSON.stringify({app:'yike',version:2,records:all},null,2),'json');
+ $('backup').onclick=()=>download(JSON.stringify({app:'yike',version:all.some(o=>o.quick)?3:2,records:all},null,2),'json');
  $('txt').onclick=()=>download(all.map(o=>o.time.replace('T',' ')+'\n'+entries(o).map(x=>x.join('　')).join('\n')).join('\n\n──────────\n\n'),'txt');
  $('load').onclick=()=>$('import').click();
  $('paste').onclick=()=>{
@@ -684,7 +887,7 @@ $('import').onchange=async e=>{
  }catch{toast("无法打开文件，请改用粘贴 JSON 恢复")}
 };
 function restore(text){try{
- if(text.length>15000000)throw Error();let b=JSON.parse(text.trim());if(b.app!=='yike'||![1,2].includes(b.version)||!Array.isArray(b.records))throw Error();b.records=b.records.map(o=>fromBackup(o,b.version));
+ if(text.length>15000000)throw Error();let b=JSON.parse(text.trim());if(b.app!=='yike'||![1,2,3].includes(b.version)||!Array.isArray(b.records))throw Error();b.records=b.records.map(o=>fromBackup(o,b.version));
  let m=new Map(all.map(o=>[o.id,o])),add=[];
  for(let o of b.records){if(!m.has(o.id)){m.set(o.id,o);add.push(o)}}
  if(!add.length){if($('modal').open)$('modal').close();toast('没有新记录，相同编号的记录已跳过');return}
@@ -737,7 +940,7 @@ function renderModes(){
    r.mode=k;renderModes();stamp();if(dirty)persist()
   },'mode',r.mode===k)
  }
- const m=modes[r.mode];$('prompt').textContent=m.prompt;$('memo').placeholder=m.hint;
+ const m=modes[r.mode];$('prompt').closest('.row').hidden=r.mode==='随记';$('prompt').textContent=m.prompt;$('memo').setAttribute('aria-label',m.prompt);$('memo').placeholder=m.hint;
  if(!$('focus').children.length){
   $('focus').innerHTML='<div class="row"><h2 id="ftitle"></h2><small>选填</small></div>'+Object.entries(extraLabels).map(([k,v])=>{
    const title='field-'+k,group=groups[k];
@@ -752,11 +955,12 @@ function renderModes(){
  $('focus').hidden=!any;
 }
 function customTag(k){
- const label=k==='moods'?'心情':'触发线索';
+ const label=k==='moods'?'心情':'标签';
  const el=modal('自定义'+label,'<p>保存记录后，这个词会出现在“更多”里。</p><input autocomplete="off" id="newTag" aria-label="'+label+'" maxlength="24" placeholder="'+(k==='moods'?'比如，怅然若失':'比如，回家的路')+'"><div class="row tail"><button class="ghost" id="cancelTag">取消</button><button id="applyTag" class="primary">选用</button></div>');
  $('cancelTag').onclick=()=>el.close();
  $('applyTag').onclick=()=>{
   let t=$('newTag').value.trim();if(!isTag(t)){$('newTag').focus();return}
+  if(k==='triggers'&&tools.slice(1,4).some(([name])=>name===t)){el.close();selectTool(tools.findIndex(([name])=>name===t));return}
   if(!r[k].includes(t))r[k].push(t);el.close();
   if(k==='moods'){expandM=true;$('intensity').hidden=false}else expandT=true;
   choices(k);persist()
@@ -767,6 +971,8 @@ $('addMood').onclick=()=>customTag('moods');
 function noteRows(o){
  let head='<div class="entryHead"><span class="badge">'+esc(o.mode)+'</span>'+esc(o.moods.join('、'))+(o.level!==null?' · '+o.level+'/10':'')+'</div>';
  if(o.memo.trim())head+='<div class="journalText">'+esc(o.memo)+'</div>';
+ head+=quickDetail(o);
+ o={...o,triggers:o.triggers.filter(t=>!tools.some(([name,k])=>name===t&&o.quick?.[k]))};
  const sections=[
   ['leaf','当时的细节',['triggers',...Object.keys(extraLabels)]],
   ['layers','回忆与想法',['facts','certainty','thought','otherView']],
@@ -783,7 +989,7 @@ function guide(){
  const instructions=['随手写下一件小事。','留意触发心情的那一刻。','记下刚才在做什么、想到了什么。','从醒来还记得的一幕写起。','记下最初的印象，之后再核对。'];
  const steps=modeNames.map((k,i)=>'<div class="guideLine">'+ic(modes[k].icon)+'<b>'+k+'</b><span>'+instructions[i]+'</span></div>').join('');
  const el=modal('怎么写','<div class="offlineInfo"><h3>'+ic('leaf')+'从一个心情开始</h3><p>选个心情或写一句话就能保存。切换模式，已写的内容会保留。</p></div>'+steps+
- '<details class="infoFold"><summary>怎么区分回忆和想法？</summary><p>我记得的事　发出消息两小时了，还没收到回复。</p><p>当时的想法　我以为他不想回我。</p><p>另一种可能　他也许还没看到。</p></details>'+
+ '<details class="infoFold"><summary>怎样添加照片、音乐和地点？</summary><p>选中文字点「引用」就会加上引号。点「标签」可以选独处、工作等情境，也能自定义。照片每条可选一张，仅在本机保存压缩图。地点手动填写。粘贴歌曲的 HTTPS 链接，点链接即可前往音乐网站。点 × 可移除。</p></details><details class="infoFold"><summary>怎么区分回忆和想法？</summary><p>我记得的事　发出消息两小时了，还没收到回复。</p><p>当时的想法　我以为他不想回我。</p><p>另一种可能　他也许还没看到。</p></details>'+
  '<details class="infoFold"><summary>怎么补记或修改？</summary><p>点湖景上的时间，或去「日历」选一天。想补充已有的记录，到「回看」点开它，选「编辑记录」或「补记后来」。</p></details>'+
  '<details class="infoFold"><summary>记录保存在哪里？</summary><p>手记保存在当前浏览器的本地存储中，没有云端副本。GitHub Pages 会记录访问 IP 等请求信息。腾讯问卷只在你主动打开后加载，手记不会随问卷发送。请勿在公用设备保存私密内容。</p></details><button id="begin" class="primary full">知道了</button>');
  $('begin').onclick=()=>el.close()
@@ -801,7 +1007,7 @@ function themeLabel(){
 }
 function backupMenu(){
  const state=unavailable?'本地存储不可用，暂时无法保存。':('本机共 '+all.length+' 条记录'+(dirty?'，另有 1 份草稿':'')+'。');
- return '<p class="miniNote">'+state+'</p><div class="menuBlock"><h3>保存副本</h3><button id="backup" class="option">'+ic('out')+'备份记录<span class="tailText">JSON</span></button><button class="option" id="txt">'+ic('book')+'导出阅读文本<span class="tailText">TXT</span></button><h3>恢复记录</h3><button class="option" id="load">'+ic('into')+'从备份恢复</button><button class="option" id="paste">'+ic('pen')+'粘贴 JSON 恢复</button></div><div class="hint">备份为明文，不含草稿。只有 JSON 可以恢复记录。分享时请只发公测网址。</div><details class="infoFold"><summary>本机存储与迁移</summary><p>记录保存在浏览器里。本次打开时读到 '+initialCount+' 条。首次使用请试记一条，关闭浏览器再打开，确认能读到它。</p><p>删除文件、换机或卸载前，请先保存草稿并备份。恢复时会跳过相同编号的记录。</p></details>'
+ return '<p class="miniNote">'+state+'</p><div class="menuBlock"><h3>保存副本</h3><button id="backup" class="option">'+ic('out')+'备份记录<span class="tailText">JSON</span></button><button class="option" id="txt">'+ic('book')+'导出阅读文本<span class="tailText">TXT</span></button><h3>恢复记录</h3><button class="option" id="load">'+ic('into')+'从备份恢复</button><button class="option" id="paste">'+ic('pen')+'粘贴 JSON 恢复</button></div><div class="hint">备份为明文，不含草稿。JSON 包含压缩照片，可用于恢复。TXT 只含文字。分享时请只发公测网址。</div><details class="infoFold"><summary>本机存储与迁移</summary><p>记录保存在浏览器里。本次打开时读到 '+initialCount+' 条。首次使用请试记一条，关闭浏览器再打开，确认能读到它。</p><p>删除文件、换机或卸载前，请先保存草稿并备份。恢复时会跳过相同编号的记录。</p></details>'
 }
 $('guide').onclick=guide;
 const localDate=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
